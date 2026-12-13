@@ -1,0 +1,50 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+enum TipoOperazione {
+  VERSAMENTO
+  PRELIEVO
+}
+
+class Movimento {
+  - LocalDateTime timestamp
+  - String nomeCorrentista
+  - TipoOperazione tipo
+  - double importo
+  - double saldoDopoOperazione
+  + Movimento(String nomeCorrentista, TipoOperazione tipo, double importo, double saldoDopoOperazione)
+  + toString() : String
+}
+
+class ContoCorrenteMonitor {
+  - String iban
+  - double saldo
+  - List<Movimento> movimenti
+  - Path fileStorico
+  + ContoCorrenteMonitor(String iban, double saldoIniziale, Path fileStorico)
+  + versa(String correntista, double importo) : void
+  + preleva(String correntista, double importo) : boolean
+  + getSaldo() : double
+  + stampaMovimenti() : void
+}
+
+class Correntista extends Thread {
+  - String nome
+  - ContoCorrenteMonitor conto
+  - int numeroOperazioni
+  - double importoMassimo
+  + Correntista(String nome, ContoCorrenteMonitor conto, int numeroOperazioni, double importoMassimo)
+  + run() : void
+}
+
+class GestioneBancaApp {
+  + main(String[] args) : void
+}
+
+GestioneBancaApp --> ContoCorrenteMonitor : crea e avvia
+GestioneBancaApp --> Correntista : crea thread (3 + 2)
+Correntista --> ContoCorrenteMonitor : opera su (risorsa condivisa)
+ContoCorrenteMonitor --> Movimento : registra
+ContoCorrenteMonitor --> TipoOperazione : usa
+Movimento --> TipoOperazione : classifica
+@enduml
